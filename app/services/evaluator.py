@@ -122,6 +122,17 @@ class Evaluator:
 
         # Initialize cache service if enabled
         self.cache_service = CacheService() if settings.ENABLE_CACHE else None
+
+    def validate_regex(self, output: str, pattern: str) -> bool:
+        """
+        Validate output against a regex pattern.
+
+        Args:
+            output: The output string to validate
+            pattern: The regex pattern
+
+        Returns:
+            True if output matches pattern
         """
         try:
             return bool(re.match(pattern, output))
