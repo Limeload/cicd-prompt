@@ -1,12 +1,22 @@
 #!/bin/bash
 
-# Run the CI/CD for Prompts API
+# Run the CI/CD for Prompts system
+# Usage: ./run.sh [api|dashboard]
+# Default: api
 
 # Activate virtual environment if it exists
 if [ -d "venv" ]; then
     source venv/bin/activate
 fi
 
-# Run the FastAPI server
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+# Determine what to run (default: api)
+TARGET="${1:-api}"
+
+if [ "$TARGET" = "dashboard" ]; then
+    # Run the Streamlit dashboard
+    streamlit run dashboard.py --server.port 8501 --server.address 0.0.0.0
+else
+    # Run the FastAPI server
+    uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+fi
 

@@ -15,7 +15,7 @@ class PromptTemplateCreate(BaseModel):
     output_schema: Optional[Dict[str, Any]] = Field(None, description="JSON schema for expected outputs")
     metadata: Optional[Dict[str, Any]] = Field(None, description="Metadata including model_provider, temperature, etc.")
     is_production: bool = Field(False, description="Whether this version should be marked as production")
-    
+
     @field_validator('version')
     @classmethod
     def validate_version(cls, v: str) -> str:
@@ -42,7 +42,7 @@ class PromptTemplateResponse(BaseModel):
     is_production: bool
     created_at: datetime
     updated_at: datetime
-    
+
     @model_validator(mode='before')
     @classmethod
     def map_template_metadata(cls, data: Any) -> Any:
@@ -62,7 +62,7 @@ class PromptTemplateResponse(BaseModel):
             if 'template_metadata' in data and 'metadata' not in data:
                 data['metadata'] = data.pop('template_metadata', None)
         return data
-    
+
     class Config:
         from_attributes = True
 
@@ -124,7 +124,7 @@ class ShadowModeComparisonResponse(BaseModel):
     comparison_metrics: Optional[Dict[str, Any]]
     is_evaluated: bool
     created_at: datetime
-    
+
     class Config:
         from_attributes = True
 
@@ -157,7 +157,7 @@ class ShadowLogResponse(BaseModel):
     candidate_execution_successful: bool
     candidate_execution_error: Optional[str]
     created_at: datetime
-    
+
     class Config:
         from_attributes = True
 
@@ -172,3 +172,49 @@ class ShadowDeploymentStatisticsResponse(BaseModel):
     candidate_wins: int
     production_wins: int
     candidate_win_rate: float
+
+class PromoteRequest(BaseModel):
+    """Schema for promoting a candidate to production."""
+    rationale: Optional[str] = Field(None, description="Reason for promotion")
+    run_regression_test: bool = Field(True, description="Run regression test before promotion")
+
+
+class PromoteResponse(BaseModel):
+    """Schema for promotion response."""
+    success: bool
+    previous_production_version: str
+    new_production_version: str
+    promotion_time: datetime
+    rationale: Optional[str] = None
+    promotion_audit_log_id: int
+
+
+class RollbackRequest(BaseModel):
+    """Schema for rolling back to a previous version."""
+    rationale: str = Field(..., description="Reason for rollback")
+
+
+class RollbackResponse(BaseModel):
+    """Schema for rollback response."""
+    success: bool
+    rolled_back_from_version: str
+    rolled_back_to_version: str
+    rollback_time: datetime
+    rationale: str
+    promotion_audit_log_id: int
+
+
+class CostEstimationResponse(BaseModel):
+    """Schema for cost estimation response."""
+    optimization_loop: Dict[str, Any]
+    num_test_cases: int
+    total_estimated_cost: float
+    cost_per_test_case: float
+    currency: str = "USD"
+
+
+class CostSummaryResponse(BaseModel):
+    """Schema for cost tracking summary."""
+    total_cost_tracked: float
+    cost_breakdown: Dict[str, float]
+    currency: str = "USD"
